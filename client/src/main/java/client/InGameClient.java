@@ -16,6 +16,7 @@ public class InGameClient implements Client {
         this.user = user;
         server = new ServerFacade(serverUrl);
         ws = new WebSocketFacade(serverUrl, repl);
+        ws.joinGame(userState);
     }
 
 
