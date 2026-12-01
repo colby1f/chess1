@@ -69,7 +69,7 @@ public class LoggedInClient implements Client {
     public String createGame(String... params) throws ResponseException {
         if (params.length == 1) {
             CreateGameResult createGameResult = server.createGame(new CreateGameRequest(params[0]), userState.getAuthToken());
-            return String.format("Created game %s. Game ID: %d", params[0], createGameResult.gameID());
+            return String.format("Created game %s. Game Number: %d", params[0], createGameResult.gameID());
         }
         throw new ResponseException(400, "Expected: <game name>");
     }
