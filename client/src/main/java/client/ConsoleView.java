@@ -6,6 +6,11 @@ import websocket.messages.ServerMessage;
 public class ConsoleView {
 
 
+    public void startUp(UserState userState) {
+        System.out.println(EscapeSequences.SET_TEXT_COLOR_MAGENTA + "\uD83D\uDC36 Welcome to Chess");
+        System.out.println(userState.getClient().help());
+    }
+
     public void printResult(String result) {
         System.out.println(EscapeSequences.SET_TEXT_COLOR_MAGENTA + result);
         System.out.print(EscapeSequences.RESET_TEXT_COLOR);
@@ -26,7 +31,6 @@ public class ConsoleView {
         System.out.print(notification);
         System.out.println();
     }
-
 
 
 }
