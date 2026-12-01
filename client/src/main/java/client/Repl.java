@@ -2,9 +2,6 @@ package client;
 
 import java.util.Scanner;
 
-import ui.EscapeSequences;
-import websocket.messages.ServerMessage;
-
 public class Repl {
 
     private final UserState userState;
