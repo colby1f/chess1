@@ -5,6 +5,7 @@ import websocket.messages.*;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ConnectionManager {
@@ -18,6 +19,16 @@ public class ConnectionManager {
 
     public Session remove(Connection connection) {
         return connections.remove(connection);
+    }
+
+    public Connection get(Session session) {
+        for (Map.Entry<Connection, Session> keyValue : connections.entrySet()) {
+            if (Objects.equals(keyValue.getValue(), session)) {
+                return keyValue.getKey();
+            }
+        }
+
+        return null;
     }
 
 
