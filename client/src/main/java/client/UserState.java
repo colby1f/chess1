@@ -14,8 +14,9 @@ public class UserState {
     private String authToken;
     private GameData game;
     private ChessGame.TeamColor color;
+    private Repl repl;
 
-    public UserState(String serverUrl) {
+    public UserState(String serverUrl, Repl repl) {
         url = serverUrl;
         client = new LoggedOutClient(this, url);
         state = "Logged Out";
@@ -23,17 +24,18 @@ public class UserState {
         authToken = null;
         game = null;
         color = null;
+        this.repl = repl;
     }
 
 
-    public void setState(String newClient) {
+    public void setState(String newClient) throws ResponseException {
         state = newClient;
         if (Objects.equals(newClient, "Logged Out")) {
             client = new LoggedOutClient(this, url);
         } else if (Objects.equals(newClient, "Logged In")) {
             client = new LoggedInClient(this, user, url);
         } else if (Objects.equals(newClient, "Game")) {
-            client = new InGameClient(this, user, url);
+            client = new InGameClient(this, user, url, repl);
         }
     }
 

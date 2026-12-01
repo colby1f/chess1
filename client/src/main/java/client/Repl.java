@@ -10,7 +10,7 @@ public class Repl {
     private final UserState userState;
 
     public Repl(String serverUrl) {
-        this.userState = new UserState(serverUrl);
+        this.userState = new UserState(serverUrl, this);
     }
 
     public void run() {

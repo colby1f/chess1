@@ -1,5 +1,7 @@
 package client;
 
+import remote.WebSocketFacade;
+
 import java.util.Arrays;
 
 public class InGameClient implements Client {
@@ -7,11 +9,13 @@ public class InGameClient implements Client {
     private final UserState userState;
     private final String user;
     private final ServerFacade server;
+    private final WebSocketFacade ws;
 
-    public InGameClient(UserState userState, String user, String serverUrl) {
+    public InGameClient(UserState userState, String user, String serverUrl, Repl repl) throws ResponseException {
         this.userState = userState;
         this.user = user;
         server = new ServerFacade(serverUrl);
+        ws = new WebSocketFacade(serverUrl, repl);
     }
 
 
