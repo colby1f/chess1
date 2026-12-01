@@ -31,7 +31,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         Connection connection = new Connection(ctx.session, command.getAuthToken(), command.getGameID());
         switch (command.getCommandType()) {
-            case CONNECT -> connect(command.getAuthToken(), connection);
+            case CONNECT -> connect(connection);
             case LEAVE -> leave(connection);
             case MAKE_MOVE -> makeMove(connection);
         }
@@ -46,7 +46,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
 
-    private void connect(String authToken, Connection connection) throws DataAccessException {
+    private void connect(Connection connection) throws DataAccessException {
         connections.addConnection(connection, connection.session());
         String username = dataAccess.getAuth(connection.authToken()).username();
         var message = String.format("%s joined in the game", username);
