@@ -1,6 +1,6 @@
 package remote;
 
-import client.ConsoleView;
+import userview.ConsoleView;
 import client.ResponseException;
 import client.UserState;
 import com.google.gson.Gson;

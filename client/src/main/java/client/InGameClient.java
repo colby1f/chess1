@@ -1,6 +1,7 @@
 package client;
 
 import remote.WebSocketFacade;
+import userview.ConsoleView;
 
 import java.util.Arrays;
 

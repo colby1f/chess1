@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessGame;
 import model.GameData;
+import userview.ConsoleView;
 
 import java.util.Objects;
 

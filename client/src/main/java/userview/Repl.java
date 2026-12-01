@@ -1,4 +1,6 @@
-package client;
+package userview;
+
+import client.UserState;
 
 import java.util.Scanner;
 

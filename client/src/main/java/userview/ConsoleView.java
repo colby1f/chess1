@@ -1,5 +1,6 @@
-package client;
+package userview;
 
+import client.UserState;
 import ui.EscapeSequences;
 import websocket.messages.ServerMessage;
 
