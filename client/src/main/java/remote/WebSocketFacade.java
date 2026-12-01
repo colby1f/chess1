@@ -60,6 +60,7 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
+
     public void makeMove(UserState userState) throws ResponseException {
         try {
             var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, userState.getAuthToken(), userState.getGame().gameID());
