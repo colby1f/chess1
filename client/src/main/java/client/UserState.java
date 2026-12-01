@@ -14,7 +14,7 @@ public class UserState {
     private String authToken;
     private GameData game;
     private ChessGame.TeamColor color;
-    private Repl repl;
+    private final Repl repl;
 
     public UserState(String serverUrl, Repl repl) {
         url = serverUrl;
