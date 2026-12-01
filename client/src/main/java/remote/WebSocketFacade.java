@@ -2,8 +2,10 @@ package remote;
 
 import client.Repl;
 import client.ResponseException;
+import client.UserState;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -39,6 +41,14 @@ public class WebSocketFacade extends Endpoint {
     }
 
 
+    public void joinGame(UserState userState) throws ResponseException {
+        try {
+            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, userState.getAuthToken(), userState.getGame().gameID());
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (IOException e) {
+            throw new ResponseException(500, e.getMessage());
+        }
+    }
 
 
 }
