@@ -35,7 +35,7 @@ public class Server {
         generalService = new GeneralService(dataAccess);
         userService = new UserService(dataAccess);
         gameService = new GameService(dataAccess);
-        webSocketHandler = new WebSocketHandler(new ConnectionManager());
+        webSocketHandler = new WebSocketHandler(new ConnectionManager(), dataAccess);
 
         javalin = Javalin.create(
                 config -> config.staticFiles.add("web"));

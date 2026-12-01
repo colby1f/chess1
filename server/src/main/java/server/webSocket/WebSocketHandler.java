@@ -1,6 +1,7 @@
 package server.webSocket;
 
 import com.google.gson.Gson;
+import dataaccess.DataAccess;
 import io.javalin.websocket.*;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
@@ -10,9 +11,11 @@ import websocket.messages.Notification;
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
     private final ConnectionManager connections;
+    private final DataAccess dataAccess;
 
-    public WebSocketHandler(ConnectionManager connections) {
+    public WebSocketHandler(ConnectionManager connections, DataAccess dataAccess) {
         this.connections = connections;
+        this.dataAccess = dataAccess;
     }
 
 
@@ -29,6 +32,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         switch (command.getCommandType()) {
             case CONNECT -> connect(command.getAuthToken(), connection);
             case LEAVE -> leave(connection);
+            case MAKE_MOVE -> makeMove(connection);
         }
     }
 
@@ -56,6 +60,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             var notification = new Notification(message);
             connections.messageGame(connection.gameID(), notification);
         }
+    }
+
+
+    private void makeMove(Connection connection) {
+
     }
 
 
