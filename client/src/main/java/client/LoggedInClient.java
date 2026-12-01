@@ -6,6 +6,7 @@ import resultsandrequests.CreateGameRequest;
 import resultsandrequests.CreateGameResult;
 import resultsandrequests.JoinGameRequest;
 import resultsandrequests.ListGamesResult;
+import userview.ChessBoardPrinter;
 
 import java.util.Arrays;
 

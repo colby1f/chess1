@@ -1,4 +1,4 @@
-package client;
+package userview;
 
 import chess.*;
 import ui.EscapeSequences;
