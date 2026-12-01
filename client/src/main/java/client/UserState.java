@@ -14,9 +14,9 @@ public class UserState {
     private String authToken;
     private GameData game;
     private ChessGame.TeamColor color;
-    private final Repl repl;
+    private final ConsoleView consoleView;
 
-    public UserState(String serverUrl, Repl repl) {
+    public UserState(String serverUrl, ConsoleView consoleView) {
         url = serverUrl;
         client = new LoggedOutClient(this, url);
         state = "Logged Out";
@@ -24,7 +24,7 @@ public class UserState {
         authToken = null;
         game = null;
         color = null;
-        this.repl = repl;
+        this.consoleView = consoleView;
     }
 
 
@@ -35,7 +35,7 @@ public class UserState {
         } else if (Objects.equals(newClient, "Logged In")) {
             client = new LoggedInClient(this, user, url);
         } else if (Objects.equals(newClient, "Game")) {
-            client = new InGameClient(this, user, url, repl);
+            client = new InGameClient(this, user, url, consoleView);
         }
     }
 

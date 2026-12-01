@@ -11,11 +11,11 @@ public class InGameClient implements Client {
     private final ServerFacade server;
     private final WebSocketFacade ws;
 
-    public InGameClient(UserState userState, String user, String serverUrl, Repl repl) throws ResponseException {
+    public InGameClient(UserState userState, String user, String serverUrl, ConsoleView consoleView) throws ResponseException {
         this.userState = userState;
         this.user = user;
         server = new ServerFacade(serverUrl);
-        ws = new WebSocketFacade(serverUrl, repl);
+        ws = new WebSocketFacade(serverUrl, consoleView);
         ws.joinGame(userState);
     }
 

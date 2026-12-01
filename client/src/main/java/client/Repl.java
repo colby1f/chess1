@@ -8,9 +8,11 @@ import websocket.messages.ServerMessage;
 public class Repl {
 
     private final UserState userState;
+    private final ConsoleView consoleView;
 
     public Repl(String serverUrl) {
-        this.userState = new UserState(serverUrl, this);
+        consoleView = new ConsoleView();
+        this.userState = new UserState(serverUrl, consoleView);
     }
 
     public void run() {
@@ -20,29 +22,15 @@ public class Repl {
         Scanner scanner = new Scanner(System.in);
         var result = "";
         while (!result.equals("quit")) {
-            printPrompt();
+            consoleView.printPrompt(userState);
             String line = scanner.nextLine();
 
             try {
                 result = userState.getClient().eval(line);
-                System.out.print(EscapeSequences.SET_TEXT_COLOR_MAGENTA);
-                System.out.print(result);
+                consoleView.printResult(result);
             } catch (Throwable e) {
-                System.out.print(e.getMessage());
+                consoleView.printError(e.getMessage());
             }
-            System.out.println();
         }
-    }
-
-
-    public void printPrompt() {
-        System.out.print("\n" + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + userState.getState() + ">>> " + EscapeSequences.SET_TEXT_COLOR_BLUE);
-    }
-
-
-    public void notifyMessage(ServerMessage notification) {
-        System.out.print(EscapeSequences.SET_TEXT_COLOR_MAGENTA);
-        System.out.print(notification);
-        System.out.println();
     }
 }
