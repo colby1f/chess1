@@ -2,6 +2,7 @@ package server.webSocket;
 
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
+import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
 import websocket.messages.Notification;
@@ -35,12 +36,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleClose(@NotNull WsCloseContext ctx) {
         System.out.println("Game Left");
-        // NEED HERE
+        Connection connection = connections.get(ctx.session);
+        leave(connection);
     }
 
 
     private void connect(String authToken, Connection connection) {
-        connections.addConnection(connection, authToken);
+        connections.addConnection(connection, connection.session());
         var message = String.format("%s ___fix this___ joined in the game", authToken);
         var notification = new Notification(message);
         connections.messageGame(connection, connection.gameID(), notification);
@@ -48,9 +50,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void leave(Connection connection) {
-        String authToken = connections.remove(connection);
-        if (authToken != null) {
-            var message = String.format("%s ___fix this___ left the game", authToken);
+        Session session = connections.remove(connection);
+        if (session != null) {
+            var message = String.format("%s ___fix this___ left the game", session);
             var notification = new Notification(message);
             connections.messageGame(connection.gameID(), notification);
         }
