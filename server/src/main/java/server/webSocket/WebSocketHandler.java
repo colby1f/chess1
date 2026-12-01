@@ -1,9 +1,11 @@
 package server.webSocket;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
+import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
@@ -66,7 +68,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
 
-    private void makeMove(Connection connection) {
+    private void makeMove(Connection connection) throws DataAccessException {
+        GameData gameData = dataAccess.getGame(connection.gameID());
+        ChessGame game = gameData.game();
+
 
     }
 
