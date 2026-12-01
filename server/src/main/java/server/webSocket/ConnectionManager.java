@@ -1,6 +1,6 @@
 package server.webSocket;
 
-import jakarta.websocket.*;
+import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.*;
 
 import java.io.IOException;
@@ -9,14 +9,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ConnectionManager {
 
-    private final Map<Connection, String> connections = new ConcurrentHashMap<>();
+    private final Map<Connection, Session> connections = new ConcurrentHashMap<>();
 
-    public void addConnection(Connection connection, String authToken) {
-        connections.put(connection, authToken);
+    public void addConnection(Connection connection, Session session) {
+        connections.put(connection, session);
     }
 
 
-    public String remove(Connection connection) {
+    public Session remove(Connection connection) {
         return connections.remove(connection);
     }
 
