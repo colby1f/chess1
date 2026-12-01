@@ -51,4 +51,14 @@ public class WebSocketFacade extends Endpoint {
     }
 
 
+    public void leaveGame(UserState userState) throws ResponseException {
+        try {
+            var command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, userState.getAuthToken(), userState.getGame().gameID());
+            session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (IOException e) {
+            throw new ResponseException(500, e.getMessage());
+        }
+    }
+
+
 }
