@@ -2,6 +2,7 @@ package server.webSocket;
 
 import com.google.gson.Gson;
 import dataaccess.DataAccess;
+import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +27,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     @Override
-    public void handleMessage(WsMessageContext ctx) {
+    public void handleMessage(WsMessageContext ctx) throws DataAccessException {
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         Connection connection = new Connection(ctx.session, command.getAuthToken(), command.getGameID());
         switch (command.getCommandType()) {
@@ -38,25 +39,27 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     @Override
-    public void handleClose(@NotNull WsCloseContext ctx) {
+    public void handleClose(@NotNull WsCloseContext ctx) throws DataAccessException {
         System.out.println("Game Left");
         Connection connection = connections.get(ctx.session);
         leave(connection);
     }
 
 
-    private void connect(String authToken, Connection connection) {
+    private void connect(String authToken, Connection connection) throws DataAccessException {
         connections.addConnection(connection, connection.session());
-        var message = String.format("%s ___fix this___ joined in the game", authToken);
+        String username = dataAccess.getAuth(connection.authToken()).username();
+        var message = String.format("%s joined in the game", username);
         var notification = new Notification(message);
         connections.messageGame(connection, connection.gameID(), notification);
     }
 
 
-    private void leave(Connection connection) {
+    private void leave(Connection connection) throws DataAccessException {
         Session session = connections.remove(connection);
         if (session != null) {
-            var message = String.format("%s ___fix this___ left the game", session);
+            String username = dataAccess.getAuth(connection.authToken()).username();
+            var message = String.format("%s left the game", username);
             var notification = new Notification(message);
             connections.messageGame(connection.gameID(), notification);
         }
