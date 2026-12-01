@@ -80,6 +80,7 @@ public class InGameClient implements Client {
 
     public String leaveGame() throws ResponseException {
         server.leaveGame(userState.getAuthToken());
+        ws.leaveGame(userState);
         userState.setState("Logged In");
         userState.setColor(null);
         userState.setGame(null);
