@@ -6,8 +6,10 @@ import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import model.GameData;
+import org.eclipse.jetty.server.Authentication;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.Notification;
 
@@ -32,10 +34,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     public void handleMessage(WsMessageContext ctx) throws DataAccessException {
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         Connection connection = new Connection(ctx.session, command.getAuthToken(), command.getGameID());
+
+        if (command.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
+            command = new Gson().fromJson(ctx.message(), MakeMoveCommand.class);
+        }
+
         switch (command.getCommandType()) {
             case CONNECT -> connect(connection);
             case LEAVE -> leave(connection);
-            case MAKE_MOVE -> makeMove(connection);
+            case MAKE_MOVE -> makeMove(connection, (MakeMoveCommand) command);
         }
     }
 
@@ -68,9 +75,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
 
-    private void makeMove(Connection connection) throws DataAccessException {
+    private void makeMove(Connection connection, MakeMoveCommand command) throws DataAccessException {
         GameData gameData = dataAccess.getGame(connection.gameID());
         ChessGame game = gameData.game();
+
+
+
 
 
     }
