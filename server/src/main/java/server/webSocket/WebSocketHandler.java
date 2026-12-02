@@ -11,7 +11,9 @@ import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGame;
 import websocket.messages.Notification;
+import websocket.messages.ServerMessage;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -78,8 +80,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void makeMove(Connection connection, MakeMoveCommand command) throws DataAccessException {
         GameData gameData = dataAccess.getGame(connection.gameID());
         ChessGame game = gameData.game();
+        String moveStart = command.getMove().getStartPosition().toString();
+        String moveEnd = command.getMove().getEndPosition().toString();
 
-
+        var message = String.format("%s made move %s%s", dataAccess.getAuth(command.getAuthToken()).username(), moveStart, moveEnd);
+        var notification = new Notification(message);
+        connections.loadBoard(gameData.gameID(), new LoadGame(ServerMessage.ServerMessageType.LOAD_GAME, game));
+        connections.messageGame(connection, connection.gameID(), notification);
 
 
 
