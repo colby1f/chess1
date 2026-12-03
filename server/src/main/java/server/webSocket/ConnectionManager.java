@@ -1,5 +1,6 @@
 package server.webSocket;
 
+import com.google.gson.Gson;
 import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.*;
 
@@ -37,7 +38,6 @@ public class ConnectionManager {
     }
 
     public void messageGame(Connection excludeConnection, int gameID, Notification notification) {
-        String message = notification.getMessage();
         for (Connection connection : connections.keySet()) {
             if (connection.gameID() != gameID) {
                 continue;
@@ -50,7 +50,27 @@ public class ConnectionManager {
                 continue;
             }
             try {
-                connection.send(message);
+                connection.send(new Gson().toJson(notification));
+            } catch (IOException e) {
+                connections.remove(connection);
+            }
+        }
+    }
+
+
+    public void loadBoard(int gameID, LoadGame loadGame) {
+
+        for (Connection connection : connections.keySet()) {
+            if (connection.gameID() != gameID) {
+                continue;
+            }
+            if (!connection.isOpen()) {
+                connections.remove(connection);
+                continue;
+            }
+
+            try {
+                connection.send(new Gson().toJson(loadGame));
             } catch (IOException e) {
                 connections.remove(connection);
             }
