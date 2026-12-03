@@ -76,25 +76,4 @@ public class ConnectionManager {
             }
         }
     }
-
-
-    public void error(Connection connectionToSend, ErrorMessage error) {
-
-        for (Connection connection : connections.keySet()) {
-
-            if (!connection.isOpen()) {
-                connections.remove(connection);
-                continue;
-            }
-
-            if (connection.equals(connectionToSend)) {
-                try {
-                    connection.send(new Gson().toJson(error));
-                } catch (IOException e) {
-                    connections.remove(connection);
-                }
-            }
-        }
-    }
-
 }
