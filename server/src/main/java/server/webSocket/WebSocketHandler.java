@@ -1,19 +1,21 @@
 package server.webSocket;
 
 import chess.ChessGame;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import model.GameData;
-import org.eclipse.jetty.server.Authentication;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGame;
 import websocket.messages.Notification;
-import websocket.messages.ServerMessage;
+
+import java.io.IOException;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -78,17 +80,27 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void makeMove(Connection connection, MakeMoveCommand command) throws DataAccessException {
-        GameData game = dataAccess.getGame(connection.gameID());
-        String moveStart = command.getMove().getStartPosition().toString();
-        String moveEnd = command.getMove().getEndPosition().toString();
+        GameData gameData = dataAccess.getGame(connection.gameID());
+        ChessGame game = gameData.game();
 
-        var message = String.format("%s made move %s%s", dataAccess.getAuth(command.getAuthToken()).username(), moveStart, moveEnd);
-        var notification = new Notification(message);
-        connections.loadBoard(game.gameID(), new LoadGame(ServerMessage.ServerMessageType.LOAD_GAME, game));
-        connections.messageGame(connection, connection.gameID(), notification);
+        try {
+            game.makeMove(command.getMove());
+            String moveStart = command.getMove().getStartPosition().toString();
+            String moveEnd = command.getMove().getEndPosition().toString();
 
+            var message = String.format("%s made move %s%s", dataAccess.getAuth(command.getAuthToken()).username(), moveStart, moveEnd);
+            var notification = new Notification(message);
 
+            connections.loadBoard(gameData.gameID(), new LoadGame(gameData));
+            connections.messageGame(connection, connection.gameID(), notification);
 
+        } catch (InvalidMoveException e) {
+            try {
+                connection.send(new Gson().toJson(new ErrorMessage(e.getMessage())));
+            } catch (IOException ex) {
+                connections.remove(connection);
+            }
+        }
     }
 
 
