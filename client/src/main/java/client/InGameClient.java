@@ -17,7 +17,7 @@ public class InGameClient implements Client {
         this.userState = userState;
         this.user = user;
         server = new ServerFacade(serverUrl);
-        ws = new WebSocketFacade(serverUrl, consoleView);
+        ws = new WebSocketFacade(serverUrl, consoleView, userState.getColor());
         ws.joinGame(userState);
     }
 
