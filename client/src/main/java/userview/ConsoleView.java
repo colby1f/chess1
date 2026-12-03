@@ -1,7 +1,10 @@
 package userview;
 
+import chess.ChessGame;
 import client.UserState;
 import ui.EscapeSequences;
+import websocket.messages.LoadGame;
+import websocket.messages.Notification;
 import websocket.messages.ServerMessage;
 
 public class ConsoleView {
@@ -27,10 +30,15 @@ public class ConsoleView {
     }
 
 
-    public void notifyMessage(ServerMessage notification) {
+    public void notifyMessage(Notification notification) {
         System.out.print(EscapeSequences.SET_TEXT_COLOR_MAGENTA);
         System.out.print(notification);
         System.out.println();
+    }
+
+    public void printBoard(LoadGame loadGame, ChessGame.TeamColor color) {
+        ChessBoardPrinter chessBoardPrinter = new ChessBoardPrinter(loadGame.getGame().game(), color);
+        chessBoardPrinter.printChessBoard();
     }
 
 
