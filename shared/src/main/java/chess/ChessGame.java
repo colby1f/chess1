@@ -74,7 +74,7 @@ public class ChessGame {
         }
 
         if (board.getPiece(move.getStartPosition()).getTeamColor() != teamTurn) {
-            throw new InvalidMoveException("Illegal Move");
+            throw new InvalidMoveException("It is not your turn");
         }
 
         if (legalMoves.contains(move)) {
