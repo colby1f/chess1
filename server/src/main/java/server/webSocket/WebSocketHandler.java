@@ -78,13 +78,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void makeMove(Connection connection, MakeMoveCommand command) throws DataAccessException {
-        GameData game = dataAccess.getGame(connection.gameID());
+        GameData gameData = dataAccess.getGame(connection.gameID());
+        ChessGame game = gameData.game();
         String moveStart = command.getMove().getStartPosition().toString();
         String moveEnd = command.getMove().getEndPosition().toString();
 
         var message = String.format("%s made move %s%s", dataAccess.getAuth(command.getAuthToken()).username(), moveStart, moveEnd);
         var notification = new Notification(message);
-        connections.loadBoard(game.gameID(), new LoadGame(ServerMessage.ServerMessageType.LOAD_GAME, game));
+        connections.loadBoard(gameData.gameID(), new LoadGame(ServerMessage.ServerMessageType.LOAD_GAME, game));
         connections.messageGame(connection, connection.gameID(), notification);
 
 

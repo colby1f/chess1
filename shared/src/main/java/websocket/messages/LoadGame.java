@@ -1,18 +1,17 @@
 package websocket.messages;
 
 import chess.ChessGame;
-import model.GameData;
 
 public class LoadGame extends ServerMessage {
 
-    private final GameData game;
+    private final ChessGame game;
 
-    public LoadGame(ServerMessageType type, GameData game) {
+    public LoadGame(ServerMessageType type, ChessGame game) {
         super(type);
         this.game = game;
     }
 
-    public GameData getGame() {
+    public ChessGame getGame() {
         return game;
     }
 }
