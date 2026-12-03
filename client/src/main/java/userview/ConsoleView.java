@@ -31,7 +31,7 @@ public class ConsoleView {
 
     public void notifyMessage(Notification notification) {
         System.out.print(EscapeSequences.SET_TEXT_COLOR_MAGENTA);
-        System.out.print(notification);
+        System.out.print(notification.getMessage());
         System.out.println();
     }
 
