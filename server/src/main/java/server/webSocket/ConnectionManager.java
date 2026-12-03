@@ -78,12 +78,10 @@ public class ConnectionManager {
     }
 
 
-    public void error(Connection connectionToSend, int gameID, LoadGame loadGame) {
+    public void error(Connection connectionToSend, ErrorMessage error) {
 
         for (Connection connection : connections.keySet()) {
-            if (connection.gameID() != gameID) {
-                continue;
-            }
+
             if (!connection.isOpen()) {
                 connections.remove(connection);
                 continue;
@@ -91,7 +89,7 @@ public class ConnectionManager {
 
             if (connection.equals(connectionToSend)) {
                 try {
-                    connection.send(new Gson().toJson(loadGame));
+                    connection.send(new Gson().toJson(error));
                 } catch (IOException e) {
                     connections.remove(connection);
                 }
