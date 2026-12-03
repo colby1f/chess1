@@ -7,6 +7,7 @@ import client.UserState;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGame;
 import websocket.messages.Notification;
 import websocket.messages.ServerMessage;
@@ -35,6 +36,8 @@ public class WebSocketFacade extends Endpoint {
                     consoleView.notifyMessage(new Gson().fromJson(message, Notification.class));
                 } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
                     consoleView.printBoard(new Gson().fromJson(message, LoadGame.class), color);
+                } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
+                    consoleView.printError(new Gson().fromJson(message, ErrorMessage.class).getMessage());
                 }
             });
 
