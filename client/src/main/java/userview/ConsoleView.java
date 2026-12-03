@@ -5,7 +5,6 @@ import client.UserState;
 import ui.EscapeSequences;
 import websocket.messages.LoadGame;
 import websocket.messages.Notification;
-import websocket.messages.ServerMessage;
 
 public class ConsoleView {
 
