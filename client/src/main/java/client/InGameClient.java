@@ -1,10 +1,14 @@
 package client;
 
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import remote.WebSocketFacade;
 import userview.ChessBoardPrinter;
 import userview.ConsoleView;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 public class InGameClient implements Client {
 
@@ -61,8 +65,14 @@ public class InGameClient implements Client {
 
     public String move(String... params) throws ResponseException {
         if (params.length == 2) {
-            // SERVER CALL HERE
-            return String.format("%s did move %s%s", user, params[0], params[1]);
+
+            ChessPosition startPosition = convertStringToPosition(params[0]);
+            ChessPosition endPosition = convertStringToPosition(params[1]);
+            ws.makeMove(userState, new ChessMove(startPosition, endPosition, null));
+        } else if (params.length == 3) {
+            ChessPosition startPosition = convertStringToPosition(params[0]);
+            ChessPosition endPosition = convertStringToPosition(params[1]);
+            ws.makeMove(userState, new ChessMove(startPosition, endPosition, convertStringToPieceType(params[2])));
         }
         throw new ResponseException(400, "Expected: <current position> <new position> <optional promotion>");
     }
@@ -98,5 +108,47 @@ public class InGameClient implements Client {
                 - Resign: "resign"
                 - Leave Game: "leave"
                 """;
+    }
+
+
+    private ChessPosition convertStringToPosition(String moveString) throws ResponseException {
+        try {
+            char rowChar = moveString.charAt(0);
+
+            int col = switch (rowChar) {
+                case 'a' -> 1;
+                case 'b' -> 2;
+                case 'c' -> 3;
+                case 'd' -> 4;
+                case 'e' -> 5;
+                case 'f' -> 6;
+                case 'g' -> 7;
+                case 'h' -> 8;
+                default -> throw new ResponseException(400, "Error: Invalid Move Entry");
+            };
+
+            int row = moveString.charAt(1);
+
+            return new ChessPosition(row, col);
+
+        } catch (Exception e) {
+            throw new ResponseException(400, "Error: Chess position entry must be letter column and number row (ie. a2)");
+        }
+    }
+
+
+    private ChessPiece.PieceType convertStringToPieceType(String pieceTypeString) throws ResponseException {
+
+        String pieceTypeStringLowerCase = pieceTypeString.toLowerCase();
+
+        return switch (pieceTypeStringLowerCase) {
+            case "king" -> ChessPiece.PieceType.KING;
+            case "queen" -> ChessPiece.PieceType.QUEEN;
+            case "rook" -> ChessPiece.PieceType.ROOK;
+            case "bishop" -> ChessPiece.PieceType.BISHOP;
+            case "knight" -> ChessPiece.PieceType.KNIGHT;
+            case "pawn" -> ChessPiece.PieceType.PAWN;
+            default -> throw new ResponseException(400, "Error: Invalid Promotion Piece");
+        };
     }
 }
