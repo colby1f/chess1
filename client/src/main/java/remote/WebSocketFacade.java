@@ -1,11 +1,14 @@
 package remote;
 
+import chess.ChessGame;
 import userview.ConsoleView;
 import client.ResponseException;
 import client.UserState;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGame;
+import websocket.messages.Notification;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -17,7 +20,7 @@ public class WebSocketFacade extends Endpoint {
     Session session;
     ConsoleView consoleView;
 
-    public WebSocketFacade(String url, ConsoleView consoleView) throws ResponseException {
+    public WebSocketFacade(String url, ConsoleView consoleView, ChessGame.TeamColor color) throws ResponseException {
         try {
             this.consoleView = consoleView;
             url = url.replace("http", "ws");
@@ -27,8 +30,12 @@ public class WebSocketFacade extends Endpoint {
             session = container.connectToServer(this, socketURI);
 
             session.addMessageHandler(String.class, message -> {
-                ServerMessage notification = new Gson().fromJson(message, ServerMessage.class);
-                consoleView.notifyMessage(notification);
+                ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
+                if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
+                    consoleView.notifyMessage(new Gson().fromJson(message, Notification.class));
+                } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
+                    consoleView.printBoard(new Gson().fromJson(message, LoadGame.class), color);
+                }
             });
 
         } catch (DeploymentException | IOException | URISyntaxException e) {
