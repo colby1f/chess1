@@ -1,11 +1,13 @@
 package remote;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import userview.ConsoleView;
 import client.ResponseException;
 import client.UserState;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGame;
@@ -71,9 +73,9 @@ public class WebSocketFacade extends Endpoint {
     }
 
 
-    public void makeMove(UserState userState) throws ResponseException {
+    public void makeMove(UserState userState, ChessMove move) throws ResponseException {
         try {
-            var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, userState.getAuthToken(), userState.getGame().gameID());
+            var command = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, userState.getAuthToken(), userState.getGame().gameID(), move);
             session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch (IOException e) {
             throw new ResponseException(500, e.getMessage());
