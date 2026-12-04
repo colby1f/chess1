@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ConnectionManager {
 
     private final Map<Connection, Session> connections = new ConcurrentHashMap<>();
-    private final ArrayList<Integer> finishedGames = new ArrayList<>();
+    private final ArrayList<Connection> finishedGames = new ArrayList<>();
 
     public void addConnection(Connection connection, Session session) {
         connections.put(connection, session);
@@ -100,12 +100,17 @@ public class ConnectionManager {
 
 
     public void endGame(int gameID) {
-        finishedGames.add(gameID);
+
+        for (Connection connection : connections.keySet()) {
+            if (connection.gameID() == gameID) {
+                finishedGames.add(connection);
+            }
+        }
     }
 
     public boolean gameFinished(int gameID) {
-        for (int game : finishedGames) {
-            if (game == gameID) {
+        for (Connection connection : finishedGames) {
+            if (connection.gameID() == gameID) {
                 return true;
             }
         }
@@ -124,3 +129,4 @@ public class ConnectionManager {
         }
     }
 }
+
