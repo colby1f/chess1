@@ -56,7 +56,8 @@ public class Connection {
             return false;
         }
         Connection that = (Connection) o;
-        return gameID == that.gameID && gameOver == that.gameOver && Objects.equals(session, that.session) && Objects.equals(authToken, that.authToken);
+        return gameID == that.gameID && gameOver == that.gameOver && Objects.equals(session, that.session) &&
+                Objects.equals(authToken, that.authToken);
     }
 
     @Override

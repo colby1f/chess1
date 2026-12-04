@@ -112,24 +112,25 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             char moveStartCol = convertColumnToLetter(move.getStartPosition().getColumn());
             int moveEndRow = move.getEndPosition().getRow();
             char moveEndCol = convertColumnToLetter(move.getEndPosition().getColumn());
+            String username = dataAccess.getAuth(command.getAuthToken()).username();
 
-            var message = String.format("%s made move %c%d to %c%d", dataAccess.getAuth(command.getAuthToken()).username(), moveStartCol, moveStartRow, moveEndCol, moveEndRow);
+            var message = String.format("%s made move %c%d to %c%d", username, moveStartCol, moveStartRow, moveEndCol, moveEndRow);
             var notification = new Notification(message);
 
             connections.loadBoard(gameData.gameID(), new LoadGame(gameData));
             connections.messageGame(connection, connection.getGameID(), notification);
 
-            String username = gameData.whiteUsername();
+            String usernameUse = gameData.whiteUsername();
             if (game.getTeamTurn() == ChessGame.TeamColor.BLACK) {
-                username = gameData.blackUsername();
+                usernameUse = gameData.blackUsername();
             }
 
             if (game.isInCheckmate(game.getTeamTurn())) {
-                var checkmateMessage = String.format("\n%s is in checkmate", username);
+                var checkmateMessage = String.format("\n%s is in checkmate", usernameUse);
                 connections.messageGame(gameData.gameID(), new Notification(checkmateMessage));
                 connections.endGame(gameData.gameID());
             } else if (game.isInCheck(game.getTeamTurn())) {
-                var checkMessage = String.format("\n%s is in check", username);
+                var checkMessage = String.format("\n%s is in check", usernameUse);
                 connections.messageGame(gameData.gameID(), new Notification(checkMessage));
             } else if (game.isInStalemate(game.getTeamTurn())) {
                 connections.messageGame(gameData.gameID(), new Notification("\nStalemate"));
