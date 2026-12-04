@@ -3,6 +3,7 @@ package server.webSocket;
 import org.eclipse.jetty.websocket.api.Session;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class Connection {
 
@@ -49,4 +50,17 @@ public class Connection {
         }
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Connection that = (Connection) o;
+        return gameID == that.gameID && gameOver == that.gameOver && Objects.equals(session, that.session) && Objects.equals(authToken, that.authToken);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(session, authToken, gameID, gameOver);
+    }
 }
