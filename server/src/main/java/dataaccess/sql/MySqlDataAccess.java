@@ -171,7 +171,7 @@ public class MySqlDataAccess implements DataAccess {
         }
     }
 
-
+    @Override
     public void updateGame(GameData gameData) {
 
         try (var conn = DatabaseManager.getConnection()) {

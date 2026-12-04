@@ -22,6 +22,8 @@ public interface DataAccess {
 
     GameData getGame(int gameID) throws DataAccessException;
 
+    void updateGame(GameData gameData) throws DataAccessException;
+
     GameData addGame(String gameName) throws DataAccessException;
 
     void addPlayer(String authToken, ChessGame.TeamColor playerColor, Integer gameID) throws AlreadyTakenException, DataAccessException;

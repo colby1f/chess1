@@ -82,6 +82,10 @@ public class MemoryDataAccess implements DataAccess {
         return games.get(gameID);
     }
 
+    public void updateGame(GameData gameData) {
+        games.replace(gameData.gameID(), gameData);
+    }
+
     @Override
     public GameData addGame(String gameName) {
 
