@@ -50,7 +50,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
 
         switch (command.getCommandType()) {
-            case CONNECT -> connect(connection, command.getColor(), command.getGameID());
+            case CONNECT -> connect(connection, command, command.getGameID());
             case LEAVE -> leave(connection);
             case MAKE_MOVE -> makeMove(connection, (MakeMoveCommand) command);
             case RESIGN -> resign(connection, command);
@@ -66,7 +66,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
 
-    private void connect(Connection connection, ChessGame.TeamColor color, int gameID) throws DataAccessException {
+    private void connect(Connection connection, UserGameCommand command, int gameID) throws DataAccessException {
 
         connections.addConnection(connection, connection.getSession());
 
@@ -78,6 +78,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             connections.sendError(connection, errorMessage);
         } else {
             String username = dataAccess.getAuth(connection.getAuthToken()).username();
+            ChessGame.TeamColor color = dataAccess.getPlayerColor(dataAccess.getAuth(command.getAuthToken()).username());
 
             String message;
             if (color != null) {
