@@ -35,6 +35,7 @@ public class ConsoleView {
     }
 
     public void printBoard(LoadGame loadGame, ChessGame.TeamColor color) {
+        System.out.println();
         ChessBoardPrinter chessBoardPrinter = new ChessBoardPrinter(loadGame.getGame().game(), color);
         chessBoardPrinter.printChessBoard();
         System.out.println();
