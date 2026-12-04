@@ -52,10 +52,6 @@ public class UserState {
         this.user = user;
     }
 
-    public String getUser() {
-        return user;
-    }
-
     public void setAuthToken(String authToken) {
         this.authToken = authToken;
     }
