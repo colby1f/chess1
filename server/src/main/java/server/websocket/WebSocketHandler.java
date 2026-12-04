@@ -113,7 +113,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ChessGame game = gameData.game();
 
         try {
-            if (connections.gameFinished(connection.gameID())) {
+            if (game.isGameOver()) {
                 throw new InvalidMoveException("Game is over");
             }
 
@@ -135,7 +135,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
             ChessMove move = command.getMove();
             game.makeMove(move);
-            dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game));
             int moveStartRow = move.getStartPosition().getRow();
             char moveStartCol = convertColumnToLetter(move.getStartPosition().getColumn());
             int moveEndRow = move.getEndPosition().getRow();
@@ -157,14 +156,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             if (game.isInCheckmate(game.getTeamTurn())) {
                 var checkmateMessage = String.format("\n%s is in checkmate", usernameUse);
                 connections.messageGame(gameData.gameID(), new Notification(checkmateMessage));
-                connections.endGame(gameData.gameID());
+                game.gameIsOver();
             } else if (game.isInCheck(game.getTeamTurn())) {
                 var checkMessage = String.format("\n%s is in check", usernameUse);
                 connections.messageGame(gameData.gameID(), new Notification(checkMessage));
             } else if (game.isInStalemate(game.getTeamTurn())) {
                 connections.messageGame(gameData.gameID(), new Notification("\nStalemate"));
-                connections.endGame(gameData.gameID());
+                game.gameIsOver();
             }
+
+            dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game));
 
 
         } catch (InvalidMoveException e) {
@@ -179,7 +180,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void resign(Connection connection, UserGameCommand command) throws DataAccessException {
 
-        if (connections.gameFinished(connection.gameID())) {
+        GameData gameData = dataAccess.getGame(command.getGameID());
+        ChessGame game = gameData.game();
+
+        if (game.isGameOver()) {
             try {
                 connection.send(new Gson().toJson(new ErrorMessage("Error: game is over")));
             } catch (IOException ex) {
@@ -195,11 +199,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     connections.remove(connection);
                 }
             } else {
-                connections.endGame(command.getGameID());
+                game.gameIsOver();
                 String username = dataAccess.getAuth(connection.authToken()).username();
                 var message = String.format("%s resigned", username);
                 var notification = new Notification(message);
                 connections.messageGame(command.getGameID(), notification);
+                dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game));
             }
         }
 

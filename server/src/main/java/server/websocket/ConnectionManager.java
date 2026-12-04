@@ -5,7 +5,6 @@ import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.*;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ConnectionManager {
 
     private final Map<Connection, Session> connections = new ConcurrentHashMap<>();
-    private final ArrayList<Integer> finishedGames = new ArrayList<>();
 
     public void addConnection(Connection connection, Session session) {
         connections.put(connection, session);
@@ -96,20 +94,6 @@ public class ConnectionManager {
                 connections.remove(connection);
             }
         }
-    }
-
-
-    public void endGame(int gameID) {
-        finishedGames.add(gameID);
-    }
-
-    public boolean gameFinished(int gameID) {
-        for (int game : finishedGames) {
-            if (game == gameID) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public void sendError(Connection connectionToSend, ErrorMessage errorMessage) {

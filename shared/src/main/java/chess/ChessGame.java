@@ -13,11 +13,13 @@ public class ChessGame {
 
     private ChessGame.TeamColor teamTurn;
     private ChessBoard board;
+    private boolean gameOver;
 
 
     public ChessGame() {
         teamTurn = TeamColor.WHITE;
         board = new ChessBoard();
+        gameOver = false;
         board.resetBoard();
     }
 
@@ -151,6 +153,14 @@ public class ChessGame {
      */
     public ChessBoard getBoard() {
         return board;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public void gameIsOver() {
+        gameOver = true;
     }
 
 
