@@ -21,7 +21,7 @@ public class InGameClient implements Client {
     public InGameClient(UserState userState, String serverUrl, ConsoleView consoleView) throws ResponseException {
         this.userState = userState;
         server = new ServerFacade(serverUrl);
-        ws = new WebSocketFacade(serverUrl, consoleView, userState.getColor());
+        ws = new WebSocketFacade(serverUrl, consoleView, userState.getColor(), userState);
         ws.joinGame(userState);
     }
 

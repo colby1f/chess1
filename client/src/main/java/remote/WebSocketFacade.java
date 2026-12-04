@@ -23,7 +23,7 @@ public class WebSocketFacade extends Endpoint {
     Session session;
     ConsoleView consoleView;
 
-    public WebSocketFacade(String url, ConsoleView consoleView, ChessGame.TeamColor color) throws ResponseException {
+    public WebSocketFacade(String url, ConsoleView consoleView, ChessGame.TeamColor color, UserState userState) throws ResponseException {
         try {
             this.consoleView = consoleView;
             url = url.replace("http", "ws");
@@ -38,7 +38,9 @@ public class WebSocketFacade extends Endpoint {
                     consoleView.notifyMessage(new Gson().fromJson(message, Notification.class));
                     consoleView.printPrompt("Game");
                 } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
-                    consoleView.printBoard(new Gson().fromJson(message, LoadGame.class), color);
+                    LoadGame loadGame = new Gson().fromJson(message, LoadGame.class);
+                    userState.setGame(loadGame.getGame());
+                    consoleView.printBoard(loadGame, color);
                     consoleView.printPrompt("Game");
                 } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
                     consoleView.printError(new Gson().fromJson(message, ErrorMessage.class).getMessage());
