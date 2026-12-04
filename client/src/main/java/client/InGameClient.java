@@ -104,7 +104,7 @@ public class InGameClient implements Client {
     public String help() {
         return """
                 - Highlight Available Moves: "highlight" <position> (ex. a1)
-                - Make a Move: "move" <current position> <new position> <optional promotion> (ex b3 a3 q)
+                - Make a Move: "move" <current position> <new position> <optional promotion> (ex b3 a3 queen)
                 - Redraw Chess Board: "redraw"
                 - Resign: "resign"
                 - Leave Game: "leave"
