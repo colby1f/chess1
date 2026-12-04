@@ -1,5 +1,6 @@
 package dataaccess.sql;
 
+import chess.ChessBoard;
 import chess.ChessGame;
 import com.google.gson.Gson;
 import dataaccess.*;
@@ -168,6 +169,29 @@ public class MySqlDataAccess implements DataAccess {
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
+    }
+
+
+    public void updateGame(GameData gameData) {
+
+        try (var conn = DatabaseManager.getConnection()) {
+
+            var statement = "UPDATE game SET gameID=?, whiteUsername=?, blackUsername=?, gameName=?, game=? WHERE gameID=?";
+            String json = new Gson().toJson(gameData.game());
+
+            try (PreparedStatement ps = conn.prepareStatement(statement)) {
+                ps.setInt(1, gameData.gameID());
+                ps.setString(2, gameData.whiteUsername());
+                ps.setString(3, gameData.blackUsername());
+                ps.setString(4, gameData.gameName());
+                ps.setString(5, json);
+                ps.setInt(6, gameData.gameID());
+                ps.executeUpdate();
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+
     }
 
     @Override
