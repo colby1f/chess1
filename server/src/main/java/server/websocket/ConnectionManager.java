@@ -5,6 +5,7 @@ import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.*;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ConnectionManager {
 
     private final Map<Connection, Session> connections = new ConcurrentHashMap<>();
+    private final ArrayList<Integer> finishedGames = new ArrayList<>();
 
     public void addConnection(Connection connection, Session session) {
         connections.put(connection, session);
@@ -39,7 +41,7 @@ public class ConnectionManager {
 
     public void messageGame(Connection excludeConnection, int gameID, Notification notification) {
         for (Connection connection : connections.keySet()) {
-            if (connection.getGameID() != gameID) {
+            if (connection.gameID() != gameID) {
                 continue;
             }
             if (connection.equals(excludeConnection)) {
@@ -61,7 +63,7 @@ public class ConnectionManager {
     public void loadBoardForGame(int gameID, LoadGame loadGame) {
 
         for (Connection connection : connections.keySet()) {
-            if (connection.getGameID() != gameID) {
+            if (connection.gameID() != gameID) {
                 continue;
             }
             if (connection.isNotOpen()) {
@@ -98,11 +100,16 @@ public class ConnectionManager {
 
 
     public void endGame(int gameID) {
-        for (Connection connection : connections.keySet()) {
-            if (gameID == connection.getGameID()) {
-                connection.gameIsOver();
+        finishedGames.add(gameID);
+    }
+
+    public boolean gameFinished(int gameID) {
+        for (int game : finishedGames) {
+            if (game == gameID) {
+                return true;
             }
         }
+        return false;
     }
 
     public void sendError(Connection connectionToSend, ErrorMessage errorMessage) {

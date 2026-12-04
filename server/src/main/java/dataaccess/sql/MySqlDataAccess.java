@@ -299,7 +299,7 @@ public class MySqlDataAccess implements DataAccess {
                 }
             }
 
-            var blackStatement = "SELECT whiteUsername FROM game WHERE whiteUsername=?";
+            var blackStatement = "SELECT blackUsername FROM game WHERE blackUsername=?";
 
             try (PreparedStatement ps = conn.prepareStatement(blackStatement)) {
                 ps.setString(1, username);
