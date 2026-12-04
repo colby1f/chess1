@@ -38,7 +38,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleMessage(WsMessageContext ctx) throws DataAccessException {
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
-        Connection connection = new Connection(ctx.session, command.getAuthToken(), command.getGameID());
+
+        Connection connection = connections.get(ctx.session);
+        if (connection == null) {
+            connection = new Connection(ctx.session, command.getAuthToken(), command.getGameID());
+        }
 
         if (command.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
             command = new Gson().fromJson(ctx.message(), MakeMoveCommand.class);
@@ -143,11 +147,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void resign(Connection connection, UserGameCommand command) throws DataAccessException {
+        connections.endGame(command.getGameID());
         String username = dataAccess.getAuth(connection.getAuthToken()).username();
         var message = String.format("%s resigned", username);
         var notification = new Notification(message);
         connections.messageGame(connection, command.getGameID(), notification);
-        connections.endGame(command.getGameID());
     }
 
 
