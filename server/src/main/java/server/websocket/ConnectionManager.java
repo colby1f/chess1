@@ -45,7 +45,7 @@ public class ConnectionManager {
             if (connection.equals(excludeConnection)) {
                 continue;
             }
-            if (connection.isOpen()) {
+            if (connection.isNotOpen()) {
                 connections.remove(connection);
                 continue;
             }
@@ -58,13 +58,32 @@ public class ConnectionManager {
     }
 
 
-    public void loadBoard(int gameID, LoadGame loadGame) {
+    public void loadBoardForGame(int gameID, LoadGame loadGame) {
 
         for (Connection connection : connections.keySet()) {
             if (connection.getGameID() != gameID) {
                 continue;
             }
-            if (connection.isOpen()) {
+            if (connection.isNotOpen()) {
+                connections.remove(connection);
+                continue;
+            }
+
+            try {
+                connection.send(new Gson().toJson(loadGame));
+            } catch (IOException e) {
+                connections.remove(connection);
+            }
+        }
+    }
+
+    public void loadBoardForOne(Connection connectionToLoad, LoadGame loadGame) {
+
+        for (Connection connection : connections.keySet()) {
+            if (!connection.equals(connectionToLoad)) {
+                continue;
+            }
+            if (connection.isNotOpen()) {
                 connections.remove(connection);
                 continue;
             }

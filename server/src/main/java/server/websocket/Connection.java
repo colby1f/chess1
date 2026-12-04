@@ -20,7 +20,7 @@ public class Connection {
 
     }
 
-    public boolean isOpen() {
+    public boolean isNotOpen() {
         return !session.isOpen();
     }
 

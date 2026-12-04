@@ -49,7 +49,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
 
         switch (command.getCommandType()) {
-            case CONNECT -> connect(connection, command.getColor());
+            case CONNECT -> connect(connection, command.getColor(), command.getGameID());
             case LEAVE -> leave(connection);
             case MAKE_MOVE -> makeMove(connection, (MakeMoveCommand) command);
             case RESIGN -> resign(connection, command);
@@ -65,7 +65,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
 
-    private void connect(Connection connection, ChessGame.TeamColor color) throws DataAccessException {
+    private void connect(Connection connection, ChessGame.TeamColor color, int gameID) throws DataAccessException {
         connections.addConnection(connection, connection.getSession());
         String username = dataAccess.getAuth(connection.getAuthToken()).username();
 
@@ -77,7 +77,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
 
         var notification = new Notification(message);
+        var loadGame = new LoadGame(dataAccess.getGame(gameID));
         connections.messageGame(connection, connection.getGameID(), notification);
+        connections.loadBoardForOne(connection, loadGame);
     }
 
 
@@ -117,7 +119,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             var message = String.format("%s made move %c%d to %c%d", username, moveStartCol, moveStartRow, moveEndCol, moveEndRow);
             var notification = new Notification(message);
 
-            connections.loadBoard(gameData.gameID(), new LoadGame(gameData));
+            connections.loadBoardForGame(gameData.gameID(), new LoadGame(gameData));
             connections.messageGame(connection, connection.getGameID(), notification);
 
             String usernameUse = gameData.whiteUsername();
