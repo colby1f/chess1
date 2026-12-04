@@ -75,12 +75,6 @@ public class ServerFacade {
     }
 
 
-    public void leaveGame(LeaveGameRequest leaveGameRequest, String authToken) throws ResponseException {
-        var httpRequest = buildRequest("DELETE", "/game", leaveGameRequest, authToken);
-        sendRequest(httpRequest);
-    }
-
-
     private HttpRequest buildRequest(String method, String path, Object body, String header) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))

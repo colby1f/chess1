@@ -4,7 +4,6 @@ import chess.ChessMove;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import remote.WebSocketFacade;
-import resultsandrequests.LeaveGameRequest;
 import userview.ChessBoardPrinter;
 import userview.ConsoleView;
 
@@ -13,12 +12,10 @@ import java.util.*;
 public class InGameClient implements Client {
 
     private final UserState userState;
-    private final ServerFacade server;
     private final WebSocketFacade ws;
 
     public InGameClient(UserState userState, String serverUrl, ConsoleView consoleView) throws ResponseException {
         this.userState = userState;
-        server = new ServerFacade(serverUrl);
         ws = new WebSocketFacade(serverUrl, consoleView, userState.getColor(), userState);
         ws.joinGame(userState);
     }
@@ -106,7 +103,6 @@ public class InGameClient implements Client {
 
 
     public String leaveGame() throws ResponseException {
-        server.leaveGame(new LeaveGameRequest(userState.getColor(), userState.getGame().gameID()), userState.getAuthToken());
         ws.leaveGame(userState);
         userState.setState("Logged In");
         userState.setColor(null);
