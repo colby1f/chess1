@@ -109,7 +109,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void makeMove(Connection connection, MakeMoveCommand command) throws DataAccessException {
-        GameData gameData = dataAccess.getGame(connection.gameID());
+        GameData gameData = dataAccess.getGame(command.getGameID());
         ChessGame game = gameData.game();
 
         try {
@@ -117,7 +117,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 throw new InvalidMoveException("Game is over");
             }
 
-            AuthData authData = dataAccess.getAuth(connection.authToken());
+            AuthData authData = dataAccess.getAuth(command.getAuthToken());
 
             if (authData == null) {
                 throw new InvalidMoveException("Unauthorized");
