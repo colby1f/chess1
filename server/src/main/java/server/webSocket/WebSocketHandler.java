@@ -1,6 +1,7 @@
 package server.webSocket;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.DataAccess;
@@ -84,9 +85,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ChessGame game = gameData.game();
 
         try {
-            game.makeMove(command.getMove());
-            String moveStart = command.getMove().getStartPosition().toString();
-            String moveEnd = command.getMove().getEndPosition().toString();
+            ChessMove move = command.getMove();
+            game.makeMove(move);
+            String moveStart = move.getStartPosition().toString();
+            String moveEnd = move.getEndPosition().toString();
 
             var message = String.format("%s made move %s%s", dataAccess.getAuth(command.getAuthToken()).username(), moveStart, moveEnd);
             var notification = new Notification(message);
