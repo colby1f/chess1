@@ -61,33 +61,36 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void connect(Connection connection, ChessGame.TeamColor color) throws DataAccessException {
-        connections.addConnection(connection, connection.session());
-        String username = dataAccess.getAuth(connection.authToken()).username();
+        connections.addConnection(connection, connection.getSession());
+        String username = dataAccess.getAuth(connection.getAuthToken()).username();
         var message = String.format("%s joined in the game as %s", username, color);
         var notification = new Notification(message);
-        connections.messageGame(connection, connection.gameID(), notification);
+        connections.messageGame(connection, connection.getGameID(), notification);
     }
 
 
     private void leave(Connection connection) throws DataAccessException {
         Session session = connections.remove(connection);
         if (session != null) {
-            String username = dataAccess.getAuth(connection.authToken()).username();
+            String username = dataAccess.getAuth(connection.getAuthToken()).username();
             var message = String.format("%s left the game", username);
             var notification = new Notification(message);
-            connections.messageGame(connection.gameID(), notification);
+            connections.messageGame(connection.getGameID(), notification);
         }
     }
 
 
     private void makeMove(Connection connection, MakeMoveCommand command) throws DataAccessException {
-        GameData gameData = dataAccess.getGame(connection.gameID());
+        GameData gameData = dataAccess.getGame(connection.getGameID());
         ChessGame game = gameData.game();
 
         try {
+            if (connection.isGameOver()) {
+                throw new InvalidMoveException("Game is over");
+            }
 
             if (command.getColor() != game.getTeamTurn()) {
-                throw new InvalidMoveException("Error: Not your turn");
+                throw new InvalidMoveException("Not your turn");
             }
 
             ChessMove move = command.getMove();
@@ -102,7 +105,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             var notification = new Notification(message);
 
             connections.loadBoard(gameData.gameID(), new LoadGame(gameData));
-            connections.messageGame(connection, connection.gameID(), notification);
+            connections.messageGame(connection, connection.getGameID(), notification);
 
             String username = gameData.whiteUsername();
             if (game.getTeamTurn() == ChessGame.TeamColor.BLACK) {
@@ -121,12 +124,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         } catch (InvalidMoveException e) {
             try {
-                connection.send(new Gson().toJson(new ErrorMessage(e.getMessage())));
+                connection.send(new Gson().toJson(new ErrorMessage("Error: " + e.getMessage())));
             } catch (IOException ex) {
                 connections.remove(connection);
             }
         }
     }
+
+
+    private void resign(Connection connection, UserGameCommand command) {
+
+    }
+
 
     private char convertColumnToLetter(int col) throws InvalidMoveException {
 
