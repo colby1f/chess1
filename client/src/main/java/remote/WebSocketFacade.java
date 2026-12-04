@@ -78,7 +78,7 @@ public class WebSocketFacade extends Endpoint {
 
     public void makeMove(UserState userState, ChessMove move) throws ResponseException {
         try {
-            var command = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, userState.getAuthToken(), userState.getGame().gameID(), move);
+            var command = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, userState.getAuthToken(), userState.getGame().gameID(), move, userState.getColor());
             session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch (IOException e) {
             throw new ResponseException(500, e.getMessage());
