@@ -93,10 +93,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             ChessMove move = command.getMove();
             game.makeMove(move);
             dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game));
-            String moveStart = move.getStartPosition().toString();
-            String moveEnd = move.getEndPosition().toString();
+            int moveStartRow = move.getStartPosition().getRow();
+            int moveStartCol = move.getStartPosition().getColumn();
+            int moveEndRow = move.getEndPosition().getRow();
+            int moveEndCol = move.getEndPosition().getColumn();
 
-            var message = String.format("%s made move %s%s", dataAccess.getAuth(command.getAuthToken()).username(), moveStart, moveEnd);
+            var message = String.format("%s made move %d%d to %d%d", dataAccess.getAuth(command.getAuthToken()).username(), moveStartRow, moveStartCol, moveEndRow, moveEndCol);
             var notification = new Notification(message);
 
             connections.loadBoard(gameData.gameID(), new LoadGame(gameData));
