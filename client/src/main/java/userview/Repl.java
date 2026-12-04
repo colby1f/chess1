@@ -20,7 +20,7 @@ public class Repl {
         Scanner scanner = new Scanner(System.in);
         var result = "";
         while (!result.equals("quit")) {
-            consoleView.printPrompt(userState);
+            consoleView.printPrompt(userState.getState());
             String line = scanner.nextLine();
 
             try {

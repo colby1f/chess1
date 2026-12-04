@@ -24,8 +24,8 @@ public class ConsoleView {
         System.out.print(EscapeSequences.RESET_TEXT_COLOR);
     }
 
-    public void printPrompt(UserState userState) {
-        System.out.print("\n" + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + userState.getState() + ">>> " + EscapeSequences.SET_TEXT_COLOR_BLUE);
+    public void printPrompt(String currentState) {
+        System.out.print("\n" + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + currentState + ">>> " + EscapeSequences.SET_TEXT_COLOR_BLUE);
     }
 
 
