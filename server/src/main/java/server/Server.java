@@ -157,7 +157,7 @@ public class Server {
             GameData gameData = gameService.joinGame(joinGameRequest, authToken);
             ctx.status(200).contentType("application.json").result(gsonObject.toJson(gameData));
         } catch (DataAccessException e) {
-            ctx.status(400).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error: bad request")));
+            ctx.status(400).contentType("application/json").result(gsonObject.toJson(Map.of("message", e.getMessage())));
         } catch (UnauthorizedException e) {
             ctx.status(401).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error: unauthorized")));
         } catch (AlreadyTakenException e) {
