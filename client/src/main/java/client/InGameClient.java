@@ -8,7 +8,9 @@ import resultsandrequests.LeaveGameRequest;
 import userview.ChessBoardPrinter;
 import userview.ConsoleView;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 
 public class InGameClient implements Client {
 
@@ -54,7 +56,18 @@ public class InGameClient implements Client {
 
     public String highlight(String... params) throws ResponseException {
         if (params.length == 1) {
-            // SERVER CALL HERE
+
+            ChessPosition position = convertStringToPosition(params[0]);
+            Collection<ChessMove> availableMoves = userState.getGame().game().validMoves(position);
+            Collection<ChessPosition> availablePositions = new ArrayList<>();
+            availablePositions.add(position);
+
+            for (ChessMove move : availableMoves) {
+                availablePositions.add(move.getEndPosition());
+            }
+
+            ChessBoardPrinter chessBoardPrinter = new ChessBoardPrinter(userState.getGame().game(), userState.getColor(), availablePositions);
+            chessBoardPrinter.printChessBoard();
             return String.format("Available moves for position %s", params[0]);
         }
         throw new ResponseException(400, "Expected: <position>");

@@ -5,16 +5,13 @@ import ui.EscapeSequences;
 
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class ChessBoardPrinter {
 
     ChessBoard board;
     ChessGame.TeamColor color;
-    ArrayList<ChessPosition> highlights;
+    Collection<ChessPosition> highlights;
     ArrayList<String> topBottomBoarder = new ArrayList<>(List.of(" ", "  a ", " b  ", " c  ", " d ", " e  ", " f  ", " g  ", "h  ", " "));
     ArrayList<String> sideBoarder = new ArrayList<>(List.of(" 8  ", " 7  ", " 6  ", " 5  ", " 4  ", " 3  ", " 2  ", " 1  "));
 
@@ -25,7 +22,7 @@ public class ChessBoardPrinter {
     }
 
 
-    public ChessBoardPrinter(ChessGame chessGame, ChessGame.TeamColor color, ArrayList<ChessPosition> highlights) {
+    public ChessBoardPrinter(ChessGame chessGame, ChessGame.TeamColor color, Collection<ChessPosition> highlights) {
         this.board = chessGame.getBoard();
         this.color = color;
         this.highlights = highlights;
