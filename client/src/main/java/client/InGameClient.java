@@ -68,10 +68,12 @@ public class InGameClient implements Client {
             ChessPosition startPosition = convertStringToPosition(params[0]);
             ChessPosition endPosition = convertStringToPosition(params[1]);
             ws.makeMove(userState, new ChessMove(startPosition, endPosition, null));
+            return String.format("%s to %s", params[0], params[1]);
         } else if (params.length == 3) {
             ChessPosition startPosition = convertStringToPosition(params[0]);
             ChessPosition endPosition = convertStringToPosition(params[1]);
             ws.makeMove(userState, new ChessMove(startPosition, endPosition, convertStringToPieceType(params[2])));
+            return String.format("%s to %s", params[0], params[1]);
         }
         throw new ResponseException(400, "Expected: <current position> <new position> <optional promotion>");
     }
