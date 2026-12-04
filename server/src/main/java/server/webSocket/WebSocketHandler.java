@@ -115,11 +115,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             if (game.isInCheckmate(game.getTeamTurn())) {
                 var checkmateMessage = String.format("\n%s is in checkmate", username);
                 connections.messageGame(gameData.gameID(), new Notification(checkmateMessage));
+                connections.endGame(gameData.gameID());
             } else if (game.isInCheck(game.getTeamTurn())) {
                 var checkMessage = String.format("\n%s is in check", username);
                 connections.messageGame(gameData.gameID(), new Notification(checkMessage));
             } else if (game.isInStalemate(game.getTeamTurn())) {
                 connections.messageGame(gameData.gameID(), new Notification("\nStalemate"));
+                connections.endGame(gameData.gameID());
             }
 
         } catch (InvalidMoveException e) {
