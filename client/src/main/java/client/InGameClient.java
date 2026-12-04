@@ -98,7 +98,7 @@ public class InGameClient implements Client {
         userState.setState("Logged In");
         userState.setColor(null);
         userState.setGame(null);
-        return String.format("%s left the game", user);
+        return "You left the game";
     }
 
 
