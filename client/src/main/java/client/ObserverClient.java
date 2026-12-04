@@ -5,8 +5,6 @@ import remote.WebSocketFacade;
 import userview.ChessBoardPrinter;
 import userview.ConsoleView;
 
-import java.util.Arrays;
-
 public class ObserverClient implements Client {
 
     private final UserState userState;
