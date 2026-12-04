@@ -115,9 +115,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 throw new InvalidMoveException("Game is over");
             }
 
-//            if (command.getColor() != game.getTeamTurn()) {
-//                throw new InvalidMoveException("Not your turn");
-//            }
+            ChessGame.TeamColor color = dataAccess.getPlayerColor(dataAccess.getUser(command.getAuthToken()).username());
+
+            if (color == null) {
+                throw new InvalidMoveException("Cannot make moves as observer");
+            }
+
+            if (color != game.getTeamTurn()) {
+                throw new InvalidMoveException("Not your turn");
+            }
 
             ChessMove move = command.getMove();
             game.makeMove(move);
