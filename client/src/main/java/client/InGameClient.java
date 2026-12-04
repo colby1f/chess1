@@ -128,7 +128,7 @@ public class InGameClient implements Client {
                 default -> throw new ResponseException(400, "Error: Invalid Move Entry");
             };
 
-            int row = moveString.charAt(1);
+            int row = Integer.parseInt(String.valueOf((moveString.charAt(1))));
 
             return new ChessPosition(row, col);
 
