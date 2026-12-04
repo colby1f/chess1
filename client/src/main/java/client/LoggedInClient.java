@@ -139,7 +139,6 @@ public class LoggedInClient implements Client {
             }
 
             userState.setGame(correct_game);
-            userState.setColor(ChessGame.TeamColor.WHITE);
             userState.setState("Observing");
             return String.format("You are now watching game %s", correct_game.gameName());
         }
