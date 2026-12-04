@@ -13,13 +13,11 @@ import java.util.Arrays;
 public class InGameClient implements Client {
 
     private final UserState userState;
-    private final String user;
     private final ServerFacade server;
     private final WebSocketFacade ws;
 
-    public InGameClient(UserState userState, String user, String serverUrl, ConsoleView consoleView) throws ResponseException {
+    public InGameClient(UserState userState, String serverUrl, ConsoleView consoleView) throws ResponseException {
         this.userState = userState;
-        this.user = user;
         server = new ServerFacade(serverUrl);
         ws = new WebSocketFacade(serverUrl, consoleView, userState.getColor());
         ws.joinGame(userState);
