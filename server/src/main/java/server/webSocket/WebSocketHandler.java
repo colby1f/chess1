@@ -54,7 +54,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleClose(@NotNull WsCloseContext ctx) throws DataAccessException {
-        System.out.println("Game Left");
+        System.out.println("Left Game");
         Connection connection = connections.get(ctx.session);
         leave(connection);
     }
