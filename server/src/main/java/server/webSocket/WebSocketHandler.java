@@ -94,11 +94,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             game.makeMove(move);
             dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), game));
             int moveStartRow = move.getStartPosition().getRow();
-            int moveStartCol = move.getStartPosition().getColumn();
+            char moveStartCol = convertColumnToLetter(move.getStartPosition().getColumn());
             int moveEndRow = move.getEndPosition().getRow();
-            int moveEndCol = move.getEndPosition().getColumn();
+            char moveEndCol = convertColumnToLetter(move.getEndPosition().getColumn());
 
-            var message = String.format("%s made move %d%d to %d%d", dataAccess.getAuth(command.getAuthToken()).username(), moveStartRow, moveStartCol, moveEndRow, moveEndCol);
+            var message = String.format("%s made move %c%d to %c%d", dataAccess.getAuth(command.getAuthToken()).username(), moveStartCol, moveStartRow, moveEndCol, moveEndRow);
             var notification = new Notification(message);
 
             connections.loadBoard(gameData.gameID(), new LoadGame(gameData));
@@ -126,6 +126,21 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 connections.remove(connection);
             }
         }
+    }
+
+    private char convertColumnToLetter(int col) throws InvalidMoveException {
+
+        return switch (col) {
+            case 1 -> 'a';
+            case 2 -> 'b';
+            case 3 -> 'c';
+            case 4 -> 'd';
+            case 5 -> 'e';
+            case 6 -> 'f';
+            case 7 -> 'g';
+            case 8 -> 'h';
+            default -> throw new InvalidMoveException("Error: Invalid Move");
+        };
     }
 
 
