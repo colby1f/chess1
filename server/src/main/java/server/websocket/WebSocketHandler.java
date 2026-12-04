@@ -169,6 +169,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void resign(Connection connection, UserGameCommand command) throws DataAccessException {
+
+        if (connection.isGameOver()) {
+            try {
+                connection.send(new Gson().toJson(new ErrorMessage("Error: game is over")));
+            } catch (IOException ex) {
+                connections.remove(connection);
+            }
+        }
+
         connections.endGame(command.getGameID());
         String username = dataAccess.getAuth(connection.getAuthToken()).username();
         var message = String.format("%s resigned", username);
