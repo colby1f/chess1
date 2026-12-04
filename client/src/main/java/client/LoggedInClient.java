@@ -97,7 +97,7 @@ public class LoggedInClient implements Client {
             GameData gameData = server.joinGame(new JoinGameRequest(color, gameID), userState.getAuthToken());
 
             if (gameData == null) {
-                throw new ResponseException(400, "Game does not exist");
+                throw new ResponseException(400, "Error: Game does not exist");
             }
 
             userState.setGame(gameData);
