@@ -141,4 +141,18 @@ public class MemoryDataAccess implements DataAccess {
         games.put(gameID, new GameData(gameID, whiteUsername, blackUsername, gameName, game));
     }
 
+    @Override
+    public ChessGame.TeamColor getPlayerColor(String username) {
+
+        for (GameData game : games.values()) {
+            if (Objects.equals(game.whiteUsername(), username)) {
+                return ChessGame.TeamColor.WHITE;
+            }
+            if (Objects.equals(game.blackUsername(), username)) {
+                return ChessGame.TeamColor.BLACK;
+            }
+        }
+        return null;
+    }
+
 }

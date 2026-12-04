@@ -30,6 +30,8 @@ public interface DataAccess {
 
     void removePlayer(ChessGame.TeamColor color, Integer gameID) throws DataAccessException;
 
+    ChessGame.TeamColor getPlayerColor(String username);
+
     void clear() throws DataAccessException;
 
     void login(String username, String password) throws DataAccessException;

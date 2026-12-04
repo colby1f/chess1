@@ -283,6 +283,42 @@ public class MySqlDataAccess implements DataAccess {
     }
 
     @Override
+    public ChessGame.TeamColor getPlayerColor(String username) {
+
+        try (var conn = DatabaseManager.getConnection()) {
+
+            var whiteStatement = "SELECT whiteUsername FROM game WHERE whiteUsername=?";
+
+            try (PreparedStatement ps = conn.prepareStatement(whiteStatement)) {
+                ps.setString(1, username);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return ChessGame.TeamColor.WHITE;
+                    }
+                }
+            }
+
+            var blackStatement = "SELECT whiteUsername FROM game WHERE whiteUsername=?";
+
+            try (PreparedStatement ps = conn.prepareStatement(blackStatement)) {
+                ps.setString(1, username);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return ChessGame.TeamColor.BLACK;
+                    }
+                }
+            }
+
+            return null;
+
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    @Override
     public void clear() throws DataAccessException {
         var statement = "TRUNCATE user";
         executeUpdate(statement);
