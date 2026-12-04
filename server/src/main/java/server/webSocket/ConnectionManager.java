@@ -39,7 +39,7 @@ public class ConnectionManager {
 
     public void messageGame(Connection excludeConnection, int gameID, Notification notification) {
         for (Connection connection : connections.keySet()) {
-            if (connection.gameID() != gameID) {
+            if (connection.getGameID() != gameID) {
                 continue;
             }
             if (connection.equals(excludeConnection)) {
@@ -61,7 +61,7 @@ public class ConnectionManager {
     public void loadBoard(int gameID, LoadGame loadGame) {
 
         for (Connection connection : connections.keySet()) {
-            if (connection.gameID() != gameID) {
+            if (connection.getGameID() != gameID) {
                 continue;
             }
             if (!connection.isOpen()) {
@@ -73,6 +73,15 @@ public class ConnectionManager {
                 connection.send(new Gson().toJson(loadGame));
             } catch (IOException e) {
                 connections.remove(connection);
+            }
+        }
+    }
+
+
+    public void endGame(int gameID) {
+        for (Connection connection : connections.keySet()) {
+            if (gameID == connection.getGameID()) {
+                connection.gameIsOver();
             }
         }
     }
