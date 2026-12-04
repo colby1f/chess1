@@ -104,4 +104,16 @@ public class ConnectionManager {
             }
         }
     }
+
+    public void sendError(Connection connectionToSend, ErrorMessage errorMessage) {
+        for (Connection connection : connections.keySet()) {
+            if (connection.equals(connectionToSend)) {
+                try {
+                    connection.send(new Gson().toJson(errorMessage));
+                } catch (IOException e) {
+                    connections.remove(connection);
+                }
+            }
+        }
+    }
 }

@@ -66,20 +66,27 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void connect(Connection connection, ChessGame.TeamColor color, int gameID) throws DataAccessException {
+
         connections.addConnection(connection, connection.getSession());
-        String username = dataAccess.getAuth(connection.getAuthToken()).username();
 
-        String message;
-        if (color != null) {
-            message = String.format("%s joined in the game as %s", username, color);
+        if (dataAccess.getGame(gameID) == null) {
+            var errorMessage = new ErrorMessage("Error: Game does not exist");
+            connections.sendError(connection, errorMessage);
         } else {
-            message = String.format("%s is observing the game", username);
-        }
+            String username = dataAccess.getAuth(connection.getAuthToken()).username();
 
-        var notification = new Notification(message);
-        var loadGame = new LoadGame(dataAccess.getGame(gameID));
-        connections.messageGame(connection, connection.getGameID(), notification);
-        connections.loadBoardForOne(connection, loadGame);
+            String message;
+            if (color != null) {
+                message = String.format("%s joined in the game as %s", username, color);
+            } else {
+                message = String.format("%s is observing the game", username);
+            }
+
+            var notification = new Notification(message);
+            var loadGame = new LoadGame(dataAccess.getGame(gameID));
+            connections.messageGame(connection, connection.getGameID(), notification);
+            connections.loadBoardForOne(connection, loadGame);
+        }
     }
 
 
