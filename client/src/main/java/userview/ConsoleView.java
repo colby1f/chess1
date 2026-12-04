@@ -6,6 +6,8 @@ import ui.EscapeSequences;
 import websocket.messages.LoadGame;
 import websocket.messages.Notification;
 
+import java.util.Objects;
+
 public class ConsoleView {
 
 
@@ -25,7 +27,13 @@ public class ConsoleView {
     }
 
     public void printPrompt(String currentState) {
-        System.out.print("\n" + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + currentState + ">>> " + EscapeSequences.SET_TEXT_COLOR_BLUE);
+        String currentStatePrint = currentState;
+
+        if (Objects.equals(currentState, "Observing")) {
+            currentStatePrint = "Game";
+        }
+
+        System.out.print("\n" + EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY + currentStatePrint + ">>> " + EscapeSequences.SET_TEXT_COLOR_BLUE);
     }
 
 
