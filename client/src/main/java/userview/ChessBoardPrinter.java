@@ -14,13 +14,23 @@ public class ChessBoardPrinter {
 
     ChessBoard board;
     ChessGame.TeamColor color;
+    ArrayList<ChessPosition> highlights;
     ArrayList<String> topBottomBoarder = new ArrayList<>(List.of(" ", "  a ", " b  ", " c  ", " d ", " e  ", " f  ", " g  ", "h  ", " "));
     ArrayList<String> sideBoarder = new ArrayList<>(List.of(" 8  ", " 7  ", " 6  ", " 5  ", " 4  ", " 3  ", " 2  ", " 1  "));
 
     public ChessBoardPrinter(ChessGame chessGame, ChessGame.TeamColor color) {
         this.board = chessGame.getBoard();
         this.color = color;
+        this.highlights = new ArrayList<>();
     }
+
+
+    public ChessBoardPrinter(ChessGame chessGame, ChessGame.TeamColor color, ArrayList<ChessPosition> highlights) {
+        this.board = chessGame.getBoard();
+        this.color = color;
+        this.highlights = highlights;
+    }
+
 
     public void printChessBoard() {
         var out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
@@ -119,10 +129,20 @@ public class ChessBoardPrinter {
     private void setSquareColor(int row, int col, PrintStream out) {
         if ((row + col) % 2 != 0) {
             out.print(EscapeSequences.SET_BG_COLOR_WHITE);
-            out.print(EscapeSequences.SET_TEXT_COLOR_WHITE);
+
+            for (ChessPosition chessPosition : highlights) {
+                if (chessPosition.equals(new ChessPosition(row, col))) {
+                    out.print(EscapeSequences.SET_BG_COLOR_GREEN);
+                }
+            }
         } else {
             out.print(EscapeSequences.SET_BG_COLOR_LIGHT_GREY);
-            out.print(EscapeSequences.SET_TEXT_COLOR_LIGHT_GREY);
+
+            for (ChessPosition chessPosition : highlights) {
+                if (chessPosition.equals(new ChessPosition(row, col))) {
+                    out.print(EscapeSequences.SET_BG_COLOR_DARK_GREEN);
+                }
+            }
         }
     }
 
