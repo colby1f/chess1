@@ -36,10 +36,13 @@ public class WebSocketFacade extends Endpoint {
                 ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
                 if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
                     consoleView.notifyMessage(new Gson().fromJson(message, Notification.class));
+                    consoleView.printPrompt("Game");
                 } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
                     consoleView.printBoard(new Gson().fromJson(message, LoadGame.class), color);
+                    consoleView.printPrompt("Game");
                 } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
                     consoleView.printError(new Gson().fromJson(message, ErrorMessage.class).getMessage());
+                    consoleView.printPrompt("Game");
                 }
             });
 
