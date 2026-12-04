@@ -45,7 +45,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
 
         switch (command.getCommandType()) {
-            case CONNECT -> connect(connection);
+            case CONNECT -> connect(connection, command.getColor());
             case LEAVE -> leave(connection);
             case MAKE_MOVE -> makeMove(connection, (MakeMoveCommand) command);
         }
@@ -60,10 +60,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
 
-    private void connect(Connection connection) throws DataAccessException {
+    private void connect(Connection connection, ChessGame.TeamColor color) throws DataAccessException {
         connections.addConnection(connection, connection.session());
         String username = dataAccess.getAuth(connection.authToken()).username();
-        var message = String.format("%s joined in the game", username);
+        var message = String.format("%s joined in the game as %s", username, color);
         var notification = new Notification(message);
         connections.messageGame(connection, connection.gameID(), notification);
     }
@@ -110,13 +110,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
 
             if (game.isInCheckmate(game.getTeamTurn())) {
-                var checkmateMessage = String.format("%s is in checkmate", username);
+                var checkmateMessage = String.format("\n%s is in checkmate", username);
                 connections.messageGame(gameData.gameID(), new Notification(checkmateMessage));
             } else if (game.isInCheck(game.getTeamTurn())) {
-                var checkMessage = String.format("%s is in check", username);
+                var checkMessage = String.format("\n%s is in check", username);
                 connections.messageGame(gameData.gameID(), new Notification(checkMessage));
             } else if (game.isInStalemate(game.getTeamTurn())) {
-                connections.messageGame(gameData.gameID(), new Notification("Stalemate"));
+                connections.messageGame(gameData.gameID(), new Notification("\nStalemate"));
             }
 
         } catch (InvalidMoveException e) {
