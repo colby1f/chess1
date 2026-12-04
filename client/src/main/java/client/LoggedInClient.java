@@ -138,9 +138,10 @@ public class LoggedInClient implements Client {
                 throw new ResponseException(400, "Game does not exist");
             }
 
-            ChessBoardPrinter chessBoardPrinter = new ChessBoardPrinter(correct_game.game(), ChessGame.TeamColor.WHITE);
-            chessBoardPrinter.printChessBoard();
-            return String.format("%s is now watching game %s", user, correct_game.gameName());
+            userState.setGame(correct_game);
+            userState.setColor(ChessGame.TeamColor.WHITE);
+            userState.setState("Observing");
+            return String.format("You are now watching game %s", correct_game.gameName());
         }
         throw new ResponseException(400, "Expected: <game number>");
     }

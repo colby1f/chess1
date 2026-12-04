@@ -37,6 +37,8 @@ public class UserState {
             client = new LoggedInClient(this, user, url);
         } else if (Objects.equals(newClient, "Game")) {
             client = new InGameClient(this, url, consoleView);
+        } else if (Objects.equals(newClient, "Observing")) {
+            client = new ObserverClient(this, url, consoleView);
         }
     }
 
