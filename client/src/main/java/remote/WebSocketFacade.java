@@ -35,7 +35,7 @@ public class WebSocketFacade extends Endpoint {
             session.addMessageHandler(String.class, message -> {
                 ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
                 if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
-                    consoleView.notifyMessage(new Gson().fromJson(message, Notification.class));
+                    consoleView.notifyMessage(new Gson().fromJson("\n" + message, Notification.class));
                     consoleView.printPrompt("Game");
                 } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
                     LoadGame loadGame = new Gson().fromJson(message, LoadGame.class);
@@ -43,7 +43,7 @@ public class WebSocketFacade extends Endpoint {
                     consoleView.printBoard(loadGame, color);
                     consoleView.printPrompt("Game");
                 } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
-                    consoleView.printError(new Gson().fromJson(message, ErrorMessage.class).getMessage());
+                    consoleView.printError(new Gson().fromJson("\n" + message, ErrorMessage.class).getMessage());
                     consoleView.printPrompt("Game");
                 }
             });

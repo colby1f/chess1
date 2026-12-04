@@ -136,11 +136,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void resign(Connection connection, UserGameCommand command) throws DataAccessException {
-        connections.endGame(command.getGameID());
         String username = dataAccess.getAuth(connection.getAuthToken()).username();
         var message = String.format("%s resigned", username);
         var notification = new Notification(message);
         connections.messageGame(connection, command.getGameID(), notification);
+        connections.endGame(command.getGameID());
     }
 
 
