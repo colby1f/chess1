@@ -20,7 +20,7 @@ public class ConsoleView {
     }
 
     public void printError(String message) {
-        System.out.println("\n" + EscapeSequences.SET_TEXT_COLOR_RED + message);
+        System.out.println("\n\n" + EscapeSequences.SET_TEXT_COLOR_RED + message);
         System.out.print(EscapeSequences.RESET_TEXT_COLOR);
     }
 
@@ -31,7 +31,7 @@ public class ConsoleView {
 
     public void notifyMessage(Notification notification) {
         System.out.print(EscapeSequences.SET_TEXT_COLOR_MAGENTA);
-        System.out.println("\n" + notification.getMessage());
+        System.out.println("\n\n" + notification.getMessage());
     }
 
     public void printBoard(LoadGame loadGame, ChessGame.TeamColor color) {
