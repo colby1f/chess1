@@ -6,7 +6,6 @@ import resultsandrequests.CreateGameRequest;
 import resultsandrequests.CreateGameResult;
 import resultsandrequests.JoinGameRequest;
 import resultsandrequests.ListGamesResult;
-import userview.ChessBoardPrinter;
 
 import java.util.Arrays;
 
@@ -101,8 +100,6 @@ public class LoggedInClient implements Client {
                 throw new ResponseException(400, "Game does not exist");
             }
 
-            ChessBoardPrinter chessBoardPrinter = new ChessBoardPrinter(gameData.game(), color);
-            chessBoardPrinter.printChessBoard();
             userState.setGame(gameData);
             userState.setColor(color);
             userState.setState("Game");
