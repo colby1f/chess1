@@ -98,7 +98,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void leave(Connection connection) throws DataAccessException {
         Session session = connections.remove(connection);
         ChessGame.TeamColor color = dataAccess.getPlayerColor(dataAccess.getAuth(connection.authToken()).username());
-        dataAccess.removePlayer(color, connection.gameID());
+
+        if (color != null) {
+            dataAccess.removePlayer(color, connection.gameID());
+        }
+
         if (session != null) {
             String username = dataAccess.getAuth(connection.authToken()).username();
             var message = String.format("%s left the game", username);

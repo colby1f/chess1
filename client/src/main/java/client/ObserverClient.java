@@ -1,9 +1,15 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import remote.WebSocketFacade;
 import userview.ChessBoardPrinter;
 import userview.ConsoleView;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 
 public class ObserverClient implements Client {
 
@@ -28,7 +34,10 @@ public class ObserverClient implements Client {
                 command = "help";
             }
 
+            String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
+
             return switch (command) {
+                case "highlight" -> highlight(params[0]);
                 case "redraw" -> redraw();
                 case "leave" -> leaveGame();
                 default -> help();
@@ -53,12 +62,58 @@ public class ObserverClient implements Client {
         return "You left the game";
     }
 
+    public String highlight(String... params) throws ResponseException {
+        if (params.length == 1) {
+
+            ChessPosition position = convertStringToPosition(params[0]);
+            Collection<ChessMove> availableMoves = userState.getGame().game().validMoves(position);
+            Collection<ChessPosition> availablePositions = new ArrayList<>();
+            availablePositions.add(position);
+
+            for (ChessMove move : availableMoves) {
+                availablePositions.add(move.getEndPosition());
+            }
+
+            ChessBoardPrinter chessBoardPrinter = new ChessBoardPrinter(userState.getGame().game(), ChessGame.TeamColor.WHITE, availablePositions);
+            chessBoardPrinter.printChessBoard();
+            return String.format("Available moves for position %s", params[0]);
+        }
+        throw new ResponseException(400, "Expected: <position>");
+    }
 
     @Override
     public String help() {
         return """
+                - Highlight Available Moves: "highlight" <position> (ex. a1)
                 - Redraw Chess Board: "redraw"
                 - Leave Game: "leave"
                 """;
     }
+
+
+    private ChessPosition convertStringToPosition(String moveString) throws ResponseException {
+        try {
+            char rowChar = moveString.charAt(0);
+
+            int col = switch (rowChar) {
+                case 'a' -> 1;
+                case 'b' -> 2;
+                case 'c' -> 3;
+                case 'd' -> 4;
+                case 'e' -> 5;
+                case 'f' -> 6;
+                case 'g' -> 7;
+                case 'h' -> 8;
+                default -> throw new ResponseException(400, "Error: Invalid Move Entry");
+            };
+
+            int row = Integer.parseInt(String.valueOf((moveString.charAt(1))));
+
+            return new ChessPosition(row, col);
+
+        } catch (Exception e) {
+            throw new ResponseException(400, "Error: Chess position entry must be letter column and number row (ie. a2)");
+        }
+    }
+
 }
