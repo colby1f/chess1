@@ -86,9 +86,9 @@ public class InGameClient implements Client {
         return "Current Board";
     }
 
-    public String resign() {
-        // SERVER CALL HERE
-        return String.format("%s resigned", user);
+    public String resign() throws ResponseException {
+        ws.resign(userState);
+        return "You resigned";
     }
 
 

@@ -140,7 +140,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         String username = dataAccess.getAuth(connection.getAuthToken()).username();
         var message = String.format("%s resigned", username);
         var notification = new Notification(message);
-        connections.messageGame(command.getGameID(), notification);
+        connections.messageGame(connection, command.getGameID(), notification);
     }
 
 
