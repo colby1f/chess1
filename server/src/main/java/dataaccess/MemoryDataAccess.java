@@ -124,4 +124,21 @@ public class MemoryDataAccess implements DataAccess {
 
     }
 
+    public void removePlayer(ChessGame.TeamColor color, Integer gameID) {
+        GameData gameData = games.get(gameID);
+
+        String whiteUsername = gameData.whiteUsername();
+        String blackUsername = gameData.blackUsername();
+        String gameName = gameData.gameName();
+        ChessGame game = gameData.game();
+
+        if (color == ChessGame.TeamColor.WHITE) {
+            whiteUsername = null;
+        } else {
+            blackUsername = null;
+        }
+
+        games.put(gameID, new GameData(gameID, whiteUsername, blackUsername, gameName, game));
+    }
+
 }

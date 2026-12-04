@@ -28,6 +28,8 @@ public interface DataAccess {
 
     void addPlayer(String authToken, ChessGame.TeamColor playerColor, Integer gameID) throws AlreadyTakenException, DataAccessException;
 
+    void removePlayer(ChessGame.TeamColor color, Integer gameID) throws DataAccessException;
+
     void clear() throws DataAccessException;
 
     void login(String username, String password) throws DataAccessException;

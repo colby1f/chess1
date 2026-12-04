@@ -3,10 +3,7 @@ package service;
 import chess.ChessGame;
 import dataaccess.*;
 import model.GameData;
-import resultsandrequests.CreateGameRequest;
-import resultsandrequests.CreateGameResult;
-import resultsandrequests.JoinGameRequest;
-import resultsandrequests.ListGamesResult;
+import resultsandrequests.*;
 
 import java.util.ArrayList;
 
@@ -55,5 +52,19 @@ public class GameService {
         dataAccess.addPlayer(authToken, playerColor, gameID);
 
         return dataAccess.getGame(gameID);
+    }
+
+
+    public void leaveGame(LeaveGameRequest leaveGameRequest, String authToken) throws DataAccessException {
+        dataAccess.authenticate(authToken);
+
+        ChessGame.TeamColor playerColor = leaveGameRequest.color();
+        int gameID = leaveGameRequest.gameID();
+
+        if (playerColor == null) {
+            throw new DataAccessException("Error: bad request");
+        }
+
+        dataAccess.removePlayer(playerColor, gameID);
     }
 }

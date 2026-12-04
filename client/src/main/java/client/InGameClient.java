@@ -4,6 +4,7 @@ import chess.ChessMove;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import remote.WebSocketFacade;
+import resultsandrequests.LeaveGameRequest;
 import userview.ChessBoardPrinter;
 import userview.ConsoleView;
 
@@ -92,7 +93,7 @@ public class InGameClient implements Client {
 
 
     public String leaveGame() throws ResponseException {
-        server.leaveGame(userState.getAuthToken());
+        server.leaveGame(new LeaveGameRequest(userState.getColor(), userState.getGame().gameID()), userState.getAuthToken());
         ws.leaveGame(userState);
         userState.setState("Logged In");
         userState.setColor(null);

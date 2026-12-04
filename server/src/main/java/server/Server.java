@@ -47,6 +47,7 @@ public class Server {
         javalin.get("/game", this::listGamesHandler);
         javalin.post("/game", this::createGameHandler);
         javalin.put("/game", this::joinGameHandler);
+        javalin.delete("/game", this::leaveGameHandler);
         javalin.ws("/ws", ws -> {
             ws.onConnect(webSocketHandler);
             ws.onMessage(webSocketHandler);
@@ -161,6 +162,22 @@ public class Server {
             ctx.status(401).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error: unauthorized")));
         } catch (AlreadyTakenException e) {
             ctx.status(403).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error: already taken")));
+        } catch (Exception e) {
+            ctx.status(500).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error")));
+        }
+    }
+
+    private void leaveGameHandler(Context ctx) {
+        Gson gsonObject = new Gson();
+        var authToken = ctx.header("authorization");
+        var leaveGameRequest = gsonObject.fromJson(ctx.body(), LeaveGameRequest.class);
+        try {
+            gameService.leaveGame(leaveGameRequest, authToken);
+            ctx.status(200);
+        } catch (DataAccessException e) {
+            ctx.status(400).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error: bad request")));
+        } catch (UnauthorizedException e) {
+            ctx.status(401).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error: unauthorized")));
         } catch (Exception e) {
             ctx.status(500).contentType("application/json").result(gsonObject.toJson(Map.of("message", "Error")));
         }

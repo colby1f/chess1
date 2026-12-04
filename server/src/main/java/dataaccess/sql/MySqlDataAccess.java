@@ -259,6 +259,30 @@ public class MySqlDataAccess implements DataAccess {
         }
     }
 
+    public void removePlayer(ChessGame.TeamColor color, Integer gameID) throws DataAccessException {
+        try (var conn = DatabaseManager.getConnection()) {
+            var statement1 = "SELECT whiteUsername, blackUsername FROM game WHERE gameID = ?";
+            var statement2 = "UPDATE game SET whiteUsername = ? WHERE gameID = ?";
+            if (color == ChessGame.TeamColor.BLACK) {
+                statement2 = "UPDATE game SET blackUsername = ? WHERE gameID = ?";
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(statement1)) {
+                ps.setInt(1, gameID);
+                ps.executeQuery();
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(statement2)) {
+                ps.setNull(1, NULL);
+                ps.setInt(2, gameID);
+
+                ps.executeUpdate();
+            }
+        } catch (DataAccessException | SQLException e) {
+            throw new DataAccessException("Error: Game does not exist");
+        }
+    }
+
     @Override
     public void clear() throws DataAccessException {
         var statement = "TRUNCATE user";

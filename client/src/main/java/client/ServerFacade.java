@@ -1,5 +1,6 @@
 package client;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 
 import model.*;
@@ -75,8 +76,8 @@ public class ServerFacade {
     }
 
 
-    public void leaveGame(String authToken) throws ResponseException {
-        var httpRequest = buildRequest("PUT", "/game", null, authToken);
+    public void leaveGame(LeaveGameRequest leaveGameRequest, String authToken) throws ResponseException {
+        var httpRequest = buildRequest("PUT", "/game", leaveGameRequest, authToken);
         sendRequest(httpRequest);
     }
 
