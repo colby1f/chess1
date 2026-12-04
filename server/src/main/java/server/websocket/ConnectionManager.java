@@ -1,4 +1,4 @@
-package server.webSocket;
+package server.websocket;
 
 import com.google.gson.Gson;
 import org.eclipse.jetty.websocket.api.Session;
@@ -45,7 +45,7 @@ public class ConnectionManager {
             if (connection.equals(excludeConnection)) {
                 continue;
             }
-            if (!connection.isOpen()) {
+            if (connection.isOpen()) {
                 connections.remove(connection);
                 continue;
             }
@@ -64,7 +64,7 @@ public class ConnectionManager {
             if (connection.getGameID() != gameID) {
                 continue;
             }
-            if (!connection.isOpen()) {
+            if (connection.isOpen()) {
                 connections.remove(connection);
                 continue;
             }

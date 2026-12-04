@@ -7,8 +7,8 @@ import io.javalin.*;
 import io.javalin.http.Context;
 import model.GameData;
 import resultsandrequests.*;
-import server.webSocket.ConnectionManager;
-import server.webSocket.WebSocketHandler;
+import server.websocket.ConnectionManager;
+import server.websocket.WebSocketHandler;
 import service.*;
 
 import java.util.Map;
