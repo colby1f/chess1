@@ -2,6 +2,7 @@ package userview;
 
 import client.UserState;
 
+import java.util.Objects;
 import java.util.Scanner;
 
 public class Repl {
@@ -25,7 +26,9 @@ public class Repl {
 
             try {
                 result = userState.getClient().eval(line);
-                consoleView.printResult(result);
+                if (!Objects.equals(result, "")) {
+                    consoleView.printResult(result);
+                }
             } catch (Throwable e) {
                 consoleView.printError(e.getMessage());
             }

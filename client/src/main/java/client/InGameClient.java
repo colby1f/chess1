@@ -8,9 +8,7 @@ import resultsandrequests.LeaveGameRequest;
 import userview.ChessBoardPrinter;
 import userview.ConsoleView;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
+import java.util.*;
 
 public class InGameClient implements Client {
 
@@ -98,8 +96,12 @@ public class InGameClient implements Client {
     }
 
     public String resign() throws ResponseException {
-        ws.resign(userState);
-        return "You resigned";
+        System.out.print("Are you sure? (yes / no) >>> ");
+        Scanner scanner = new Scanner(System.in);
+        if (Objects.equals(scanner.nextLine(), "yes")) {
+            ws.resign(userState);
+        }
+        return "";
     }
 
 

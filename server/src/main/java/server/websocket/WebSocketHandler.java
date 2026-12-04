@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
+import model.AuthData;
 import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
@@ -69,7 +70,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         connections.addConnection(connection, connection.getSession());
 
-        if (dataAccess.getGame(gameID) == null) {
+        if (dataAccess.getAuth(connection.getAuthToken()) == null) {
+            var errorMessage = new ErrorMessage("Error: unauthorized");
+            connections.sendError(connection, errorMessage);
+        } else if (dataAccess.getGame(gameID) == null) {
             var errorMessage = new ErrorMessage("Error: Game does not exist");
             connections.sendError(connection, errorMessage);
         } else {
@@ -110,9 +114,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 throw new InvalidMoveException("Game is over");
             }
 
-            if (command.getColor() != game.getTeamTurn()) {
-                throw new InvalidMoveException("Not your turn");
-            }
+//            if (command.getColor() != game.getTeamTurn()) {
+//                throw new InvalidMoveException("Not your turn");
+//            }
 
             ChessMove move = command.getMove();
             game.makeMove(move);
@@ -121,30 +125,38 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             char moveStartCol = convertColumnToLetter(move.getStartPosition().getColumn());
             int moveEndRow = move.getEndPosition().getRow();
             char moveEndCol = convertColumnToLetter(move.getEndPosition().getColumn());
-            String username = dataAccess.getAuth(command.getAuthToken()).username();
+            AuthData authData = dataAccess.getAuth(command.getAuthToken());
 
-            var message = String.format("%s made move %c%d to %c%d", username, moveStartCol, moveStartRow, moveEndCol, moveEndRow);
-            var notification = new Notification(message);
+            if (authData == null) {
+                var errorMessage = new ErrorMessage("Error: unauthorized");
+                connections.sendError(connection, errorMessage);
+            } else {
+                String username = authData.username();
 
-            connections.loadBoardForGame(gameData.gameID(), new LoadGame(gameData));
-            connections.messageGame(connection, connection.getGameID(), notification);
+                var message = String.format("%s made move %c%d to %c%d", username, moveStartCol, moveStartRow, moveEndCol, moveEndRow);
+                var notification = new Notification(message);
 
-            String usernameUse = gameData.whiteUsername();
-            if (game.getTeamTurn() == ChessGame.TeamColor.BLACK) {
-                usernameUse = gameData.blackUsername();
+                connections.loadBoardForGame(gameData.gameID(), new LoadGame(gameData));
+                connections.messageGame(connection, connection.getGameID(), notification);
+
+                String usernameUse = gameData.whiteUsername();
+                if (game.getTeamTurn() == ChessGame.TeamColor.BLACK) {
+                    usernameUse = gameData.blackUsername();
+                }
+
+                if (game.isInCheckmate(game.getTeamTurn())) {
+                    var checkmateMessage = String.format("\n%s is in checkmate", usernameUse);
+                    connections.messageGame(gameData.gameID(), new Notification(checkmateMessage));
+                    connections.endGame(gameData.gameID());
+                } else if (game.isInCheck(game.getTeamTurn())) {
+                    var checkMessage = String.format("\n%s is in check", usernameUse);
+                    connections.messageGame(gameData.gameID(), new Notification(checkMessage));
+                } else if (game.isInStalemate(game.getTeamTurn())) {
+                    connections.messageGame(gameData.gameID(), new Notification("\nStalemate"));
+                    connections.endGame(gameData.gameID());
+                }
             }
 
-            if (game.isInCheckmate(game.getTeamTurn())) {
-                var checkmateMessage = String.format("\n%s is in checkmate", usernameUse);
-                connections.messageGame(gameData.gameID(), new Notification(checkmateMessage));
-                connections.endGame(gameData.gameID());
-            } else if (game.isInCheck(game.getTeamTurn())) {
-                var checkMessage = String.format("\n%s is in check", usernameUse);
-                connections.messageGame(gameData.gameID(), new Notification(checkMessage));
-            } else if (game.isInStalemate(game.getTeamTurn())) {
-                connections.messageGame(gameData.gameID(), new Notification("\nStalemate"));
-                connections.endGame(gameData.gameID());
-            }
 
         } catch (InvalidMoveException e) {
             try {
@@ -161,7 +173,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         String username = dataAccess.getAuth(connection.getAuthToken()).username();
         var message = String.format("%s resigned", username);
         var notification = new Notification(message);
-        connections.messageGame(connection, command.getGameID(), notification);
+        connections.messageGame(command.getGameID(), notification);
     }
 
 
