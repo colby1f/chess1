@@ -14,6 +14,7 @@ public class ObserverClient implements Client {
         this.userState = userState;
         ws = new WebSocketFacade(serverUrl, consoleView, userState.getColor(), userState);
         ws.joinGame(userState);
+        new ChessBoardPrinter(userState.getGame().game(), ChessGame.TeamColor.WHITE).printChessBoard();
     }
 
     @Override
